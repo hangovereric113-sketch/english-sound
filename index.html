@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US English TTS Reader — Song ngữ Anh - Việt</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-inner: #0f172a;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --vi-accent: #34d399;
+      --vi-bg: rgba(52, 211, 153, 0.08);
+      --vi-border: rgba(52, 211, 153, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 23px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .editor-group {
+      margin-bottom: 16px;
+    }
+
+    .editor-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .link-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 135px;
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 17px;
+      line-height: 1.6;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    /* Timeline scrubber */
+    .timeline-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .timeline-header strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .timeline-slider {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .timeline-preview {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 18px;
+    }
+
+    .timeline-preview .current-word {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    button.ctrl-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    button.ctrl-btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { background: #475569; }
+
+    .btn-translate {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--vi-accent);
+      border: 1px solid var(--vi-border);
+    }
+
+    .btn-translate:hover {
+      background: rgba(52, 211, 153, 0.3);
+      color: #fff;
+    }
+
+    .btn-stop {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-stop:hover {
+      background: rgba(239, 68, 68, 0.3);
+      color: #fff;
+    }
+
+    .status {
+      font-size: 13px;
+      color: var(--success);
+      margin-left: auto;
+      min-height: 20px;
+    }
+
+    .translation-box {
+      background: var(--vi-bg);
+      border: 1px solid var(--vi-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .translation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .translation-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--vi-accent);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .translation-content {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+      min-height: 26px;
+      white-space: pre-wrap;
+    }
+
+    .translation-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .control-group label strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    select {
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    .speed-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      background: #1e293b;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tip-box {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .tip-box strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="app-card">
+    <div class="header">
+      <div>
+        <div class="badge">General American (en-US) · Song ngữ Anh - Việt</div>
+        <h1>US English Audio Reader</h1>
+        <p class="subtitle">Nhập văn bản tiếng Anh, nghe giọng chuẩn Mỹ, tua timeline theo từng từ, chỉnh tốc độ và xem bản dịch tiếng Việt.</p>
+      </div>
+    </div>
+
+    <div class="editor-group">
+      <div class="editor-label-row">
+        <span>Nội dung tiếng Anh (<span id="wordCount">0</span> từ)</span>
+        <div class="editor-actions">
+          <button class="link-btn" id="sampleBtn" type="button">Khôi phục câu mẫu</button>
+          <button class="link-btn" id="clearBtn" type="button">Xóa trắng</button>
+        </div>
+      </div>
+      <textarea id="textInput" placeholder="Nhập hoặc dán đoạn tiếng Anh bạn muốn nghe và dịch tại đây...">First of all, I’d like to congratulate you on a very confident and engaging presentation.</textarea>
+    </div>
+
+    <div class="timeline-box">
+      <div class="timeline-header">
+        <span>Timeline (kéo để tua vị trí đọc)</span>
+        <span>Từ <strong id="currentWordIdx">0</strong> / <span id="totalWords">0</span> · <strong id="percentLabel">0%</strong></span>
+      </div>
+      <input type="range" class="timeline-slider" id="timelineSlider" min="0" max="100" value="0" step="1" />
+      <div class="timeline-preview" id="timelinePreview">Sẵn sàng phát từ đầu văn bản.</div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl-btn btn-secondary" id="rewindBtn" type="button" title="Lùi 3 từ">⏪ -3 từ</button>
+      <button class="ctrl-btn btn-primary" id="playBtn" type="button">▶ Đọc tiếng Anh</button>
+      <button class="ctrl-btn btn-secondary" id="forwardBtn" type="button" title="Tua tới 3 từ">⏩ +3 từ</button>
+      <button class="ctrl-btn btn-secondary" id="pauseBtn" type="button">⏸ Tạm dừng</button>
+      <button class="ctrl-btn btn-stop" id="stopBtn" type="button">⏹ Dừng</button>
+      <button class="ctrl-btn btn-translate" id="translateBtn" type="button">🌐 Dịch Tiếng Việt</button>
+      <span class="status" id="statusText"></span>
+    </div>
+
+    <div class="translation-box">
+      <div class="translation-header">
+        <span class="translation-title">Bản dịch song ngữ (Tiếng Việt)</span>
+        <div class="editor-actions">
+          <button class="link-btn" id="copyViBtn" type="button">Sao chép bản dịch</button>
+        </div>
+      </div>
+      <div class="translation-content" id="viOutput">Trước hết, tôi xin chúc mừng bạn về một bài thuyết trình rất tự tin và cuốn hút.</div>
+      <div class="translation-note" id="translateNote">Bản dịch tự động sử dụng dịch vụ dịch trực tuyến (cần kết nối Internet khi bấm "Dịch Tiếng Việt").</div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="control-group">
+        <label for="voiceSelect">
+          <span>Giọng đọc ưu tiên (US English)</span>
+        </label>
+        <select id="voiceSelect"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="rateRange">
+          <span>Tốc độ đọc</span>
+          <strong id="rateValue">0.95x</strong>
+        </label>
+        <input type="range" id="rateRange" min="0.5" max="1.6" step="0.05" value="0.95" />
+        <div class="speed-presets">
+          <button class="preset-btn" type="button" data-rate="0.7">0.7x (Rất chậm)</button>
+          <button class="preset-btn" type="button" data-rate="0.85">0.85x (Chậm)</button>
+          <button class="preset-btn active" type="button" data-rate="0.95">0.95x (Tự nhiên)</button>
+          <button class="preset-btn" type="button" data-rate="1.0">1.0x</button>
+          <button class="preset-btn" type="button" data-rate="1.2">1.2x (Nhanh)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="pitchRange">
+          <span>Cao độ giọng</span>
+          <strong id="pitchValue">1.00</strong>
+        </label>
+        <input type="range" id="pitchRange" min="0.8" max="1.2" step="0.05" value="1.0" />
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <strong>Mẹo sử dụng:</strong> Kéo thanh <strong>Timeline</strong> hoặc bấm <strong>⏪ -3 từ / ⏩ +3 từ</strong> để tua nhanh tới bất kỳ vị trí nào trong đoạn văn. Mở bằng <strong>Microsoft Edge</strong> (giọng <em>Aria / Jenny / Guy Online Natural</em>) hoặc <strong>Google Chrome</strong> (<em>Google US English</em>) để có giọng Mỹ tự nhiên nhất.
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_TEXT = "First of all, I’d like to congratulate you on a very confident and engaging presentation.";
+    const SAMPLE_VI = "Trước hết, tôi xin chúc mừng bạn về một bài thuyết trình rất tự tin và cuốn hút.";
+    const STORAGE_EN_KEY = "us_tts_reader_text_v3";
+    const STORAGE_VI_KEY = "us_tts_reader_vi_v3";
+
+    const textInput = document.getElementById("textInput");
+    const viOutput = document.getElementById("viOutput");
+    const wordCount = document.getElementById("wordCount");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const rateRange = document.getElementById("rateRange");
+    const pitchRange = document.getElementById("pitchRange");
+    const rateValue = document.getElementById("rateValue");
+    const pitchValue = document.getElementById("pitchValue");
+    const statusText = document.getElementById("statusText");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const translateBtn = document.getElementById("translateBtn");
+    const translateNote = document.getElementById("translateNote");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    const timelineSlider = document.getElementById("timelineSlider");
+    const currentWordIdxEl = document.getElementById("currentWordIdx");
+    const totalWordsEl = document.getElementById("totalWords");
+    const percentLabel = document.getElementById("percentLabel");
+    const timelinePreview = document.getElementById("timelinePreview");
+
+    let voices = [];
+    let isPaused = false;
+    let isPlaying = false;
+    let wordPositions = []; // [{ word, start, end }]
+    let currentWordIndex = 0;
+    let activeStartOffset = 0;
+    let playToken = 0;
+
+    const savedEn = localStorage.getItem(STORAGE_EN_KEY);
+    const savedVi = localStorage.getItem(STORAGE_VI_KEY);
+    if (savedEn !== null) textInput.value = savedEn;
+    if (savedVi !== null) viOutput.textContent = savedVi;
+
+    function parseWords(text) {
+      const list = [];
+      const regex = /\S+/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        list.push({ word: match[0], start: match.index, end: match.index + match[0].length });
+      }
+      return list;
+    }
+
+    function updateTimelineUI(index) {
+      const total = wordPositions.length;
+      if (total === 0) {
+        currentWordIndex = 0;
+        timelineSlider.max = 0;
+        timelineSlider.value = 0;
+        currentWordIdxEl.textContent = "0";
+        totalWordsEl.textContent = "0";
+        percentLabel.textContent = "0%";
+        timelinePreview.textContent = "Chưa có nội dung để đọc.";
+        return;
+      }
+
+      const clamped = Math.max(0, Math.min(index, total - 1));
+      currentWordIndex = clamped;
+      timelineSlider.max = total - 1;
+      timelineSlider.value = clamped;
+      currentWordIdxEl.textContent = String(clamped + 1);
+      totalWordsEl.textContent = String(total);
+      const pct = total <= 1 ? 100 : Math.round((clamped / (total - 1)) * 100);
+      percentLabel.textContent = `${pct}%`;
+
+      const start = Math.max(0, clamped - 3);
+      const end = Math.min(total, clamped + 6);
+      const snippet = wordPositions.slice(start, end).map((item, idx) => {
+        const realIdx = start + idx;
+        if (realIdx === clamped) {
+          return `<span class="current-word">${item.word}</span>`;
+        }
+        return item.word;
+      }).join(" ");
+      timelinePreview.innerHTML = `${start > 0 ? "... " : ""}${snippet}${end < total ? " ..." : ""}`;
+    }
+
+    function updateWordCount() {
+      wordPositions = parseWords(textInput.value);
+      wordCount.textContent = wordPositions.length;
+      localStorage.setItem(STORAGE_EN_KEY, textInput.value);
+      updateTimelineUI(Math.min(currentWordIndex, Math.max(0, wordPositions.length - 1)));
+    }
+
+    function scoreVoice(v) {
+      const name = v.name.toLowerCase();
+      const lang = v.lang.toLowerCase();
+      let score = 0;
+
+      if (lang === "en-us" || lang === "en_us") score += 100;
+      else if (lang.startsWith("en-")) score += 40;
+      else if (lang.startsWith("en")) score += 20;
+
+      if (name.includes("natural") || name.includes("neural")) score += 50;
+      if (name.includes("google us english")) score += 45;
+      if (name.includes("aria") || name.includes("jenny") || name.includes("guy")) score += 40;
+      if (name.includes("samantha") || name.includes("ava") || name.includes("allison") || name.includes("alex")) score += 35;
+      if (name.includes("zira") || name.includes("david") || name.includes("mark")) score += 15;
+
+      return score;
+    }
+
+    function loadVoices() {
+      voices = speechSynthesis.getVoices() || [];
+      const englishVoices = voices
+        .filter(v => v.lang.toLowerCase().startsWith("en"))
+        .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+      const previous = voiceSelect.value;
+      voiceSelect.innerHTML = "";
+
+      if (!englishVoices.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Mặc định hệ thống (en-US)";
+        voiceSelect.appendChild(opt);
+        return;
+      }
+
+      englishVoices.forEach(voice => {
+        const opt = document.createElement("option");
+        opt.value = voice.name;
+        const isNatural = /natural|neural|google us/i.test(voice.name) ? " ★" : "";
+        opt.textContent = `${voice.name} (${voice.lang})${isNatural}`;
+        voiceSelect.appendChild(opt);
+      });
+
+      if (previous && englishVoices.some(v => v.name === previous)) {
+        voiceSelect.value = previous;
+      } else {
+        voiceSelect.selectedIndex = 0;
+      }
+    }
+
+    function setStatus(msg, color = "var(--success)") {
+      statusText.textContent = msg;
+      statusText.style.color = color;
+    }
+
+    function findWordIndexByChar(charPos) {
+      for (let i = 0; i < wordPositions.length; i++) {
+        if (charPos <= wordPositions[i].end) return i;
+      }
+      return Math.max(0, wordPositions.length - 1);
+    }
+
+    function speakFromWord(startIdx = 0) {
+      if (!("speechSynthesis" in window)) {
+        setStatus("Trình duyệt không hỗ trợ Web Speech API.", "var(--danger)");
+        return;
+      }
+
+      wordPositions = parseWords(textInput.value);
+      if (wordPositions.length === 0) {
+        setStatus("Vui lòng nhập nội dung cần đọc.", "var(--warn)");
+        textInput.focus();
+        return;
+      }
+
+      const clampedIdx = Math.max(0, Math.min(startIdx, wordPositions.length - 1));
+      activeStartOffset = wordPositions[clampedIdx].start;
+      const chunkText = textInput.value.slice(activeStartOffset);
+
+      playToken += 1;
+      const myToken = playToken;
+
+      speechSynthesis.cancel();
+      isPaused = false;
+      isPlaying = true;
+      pauseBtn.textContent = "⏸ Tạm dừng";
+      updateTimelineUI(clampedIdx);
+
+      const utterance = new SpeechSynthesisUtterance(chunkText);
+      utterance.lang = "en-US";
+
+      const selectedVoice = voices.find(v => v.name === voiceSelect.value);
+      if (selectedVoice) utterance.voice = selectedVoice;
+
+      const rate = parseFloat(rateRange.value);
+      utterance.rate = rate;
+      utterance.pitch = parseFloat(pitchRange.value);
+
+      utterance.onboundary = (event) => {
+        if (myToken !== playToken) return;
+        if (typeof event.charIndex === "number") {
+          const absPos = activeStartOffset + event.charIndex;
+          const idx = findWordIndexByChar(absPos);
+          updateTimelineUI(idx);
+        }
+      };
+
+      utterance.onstart = () => {
+        if (myToken !== playToken) return;
+        setStatus(`Đang đọc từ từ #${clampedIdx + 1} (${rate.toFixed(2)}x)...`, "var(--accent)");
+      };
+
+      utterance.onend = () => {
+        if (myToken !== playToken) return;
+        isPlaying = false;
+        isPaused = false;
+        pauseBtn.textContent = "⏸ Tạm dừng";
+        updateTimelineUI(wordPositions.length - 1);
+        setStatus("Đã đọc xong.", "var(--success)");
+      };
+
+      utterance.onerror = (e) => {
+        if (myToken !== playToken) return;
+        if (e.error !== "interrupted" && e.error !== "canceled") {
+          isPlaying = false;
+          setStatus("Không thể phát âm thanh trên thiết bị này.", "var(--danger)");
+        }
+      };
+
+      speechSynthesis.speak(utterance);
+    }
+
+    async function translateToVietnamese() {
+      const content = textInput.value.trim();
+      if (!content) {
+        setStatus("Vui lòng nhập nội dung tiếng Anh để dịch.", "var(--warn)");
+        textInput.focus();
+        return;
+      }
+
+      if (content === SAMPLE_TEXT) {
+        viOutput.textContent = SAMPLE_VI;
+        localStorage.setItem(STORAGE_VI_KEY, SAMPLE_VI);
+        setStatus("Đã hiển thị bản dịch câu mẫu.", "var(--success)");
+        return;
+      }
+
+      translateBtn.disabled = true;
+      setStatus("Đang dịch sang tiếng Việt...", "var(--accent)");
+      translateNote.textContent = "Đang kết nối dịch vụ dịch trực tuyến...";
+
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(content)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Network error");
+        const data = await res.json();
+        const translated = (data[0] || []).map(part => part[0]).join("");
+        if (!translated) throw new Error("Empty translation");
+
+        viOutput.textContent = translated;
+        localStorage.setItem(STORAGE_VI_KEY, translated);
+        setStatus("Đã dịch xong!", "var(--success)");
+        translateNote.textContent = "Đã dịch xong từ tiếng Anh sang tiếng Việt.";
+      } catch (err) {
+        setStatus("Không thể dịch tự động (kiểm tra kết nối mạng).", "var(--danger)");
+        translateNote.textContent = "Không kết nối được dịch vụ dịch. Vui lòng kiểm tra Internet rồi thử lại.";
+      } finally {
+        translateBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if (isPlaying && isPaused) {
+        speechSynthesis.resume();
+        isPaused = false;
+        pauseBtn.textContent = "⏸ Tạm dừng";
+        setStatus("Đang tiếp tục đọc...", "var(--accent)");
+      } else {
+        const startIdx = (currentWordIndex >= wordPositions.length - 1) ? 0 : currentWordIndex;
+        speakFromWord(startIdx);
+      }
+    });
+
+    document.getElementById("rewindBtn").addEventListener("click", () => {
+      const target = Math.max(0, currentWordIndex - 3);
+      if (isPlaying || isPaused) speakFromWord(target);
+      else updateTimelineUI(target);
+    });
+
+    document.getElementById("forwardBtn").addEventListener("click", () => {
+      const target = Math.min(Math.max(0, wordPositions.length - 1), currentWordIndex + 3);
+      if (isPlaying || isPaused) speakFromWord(target);
+      else updateTimelineUI(target);
+    });
+
+    timelineSlider.addEventListener("input", () => {
+      const target = parseInt(timelineSlider.value, 10) || 0;
+      updateTimelineUI(target);
+    });
+
+    timelineSlider.addEventListener("change", () => {
+      const target = parseInt(timelineSlider.value, 10) || 0;
+      if (isPlaying || isPaused) {
+        speakFromWord(target);
+      } else {
+        setStatus(`Đã đặt vị trí đọc ở từ #${target + 1}.`, "var(--muted)");
+      }
+    });
+
+    translateBtn.addEventListener("click", translateToVietnamese);
+
+    pauseBtn.addEventListener("click", () => {
+      if (!speechSynthesis.speaking) return;
+      if (!isPaused) {
+        speechSynthesis.pause();
+        isPaused = true;
+        pauseBtn.textContent = "▶ Tiếp tục";
+        setStatus("Đang tạm dừng.", "var(--warn)");
+      } else {
+        speechSynthesis.resume();
+        isPaused = false;
+        pauseBtn.textContent = "⏸ Tạm dừng";
+        setStatus("Đang tiếp tục đọc...", "var(--accent)");
+      }
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      playToken += 1;
+      speechSynthesis.cancel();
+      isPlaying = false;
+      isPaused = false;
+      pauseBtn.textContent = "⏸ Tạm dừng";
+      updateTimelineUI(0);
+      setStatus("Đã dừng và về đầu đoạn.", "var(--muted)");
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      playToken += 1;
+      speechSynthesis.cancel();
+      isPlaying = false;
+      isPaused = false;
+      pauseBtn.textContent = "⏸ Tạm dừng";
+      textInput.value = SAMPLE_TEXT;
+      viOutput.textContent = SAMPLE_VI;
+      localStorage.setItem(STORAGE_VI_KEY, SAMPLE_VI);
+      currentWordIndex = 0;
+      updateWordCount();
+      setStatus("Đã khôi phục câu mẫu song ngữ.", "var(--muted)");
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      playToken += 1;
+      speechSynthesis.cancel();
+      isPlaying = false;
+      isPaused = false;
+      textInput.value = "";
+      viOutput.textContent = "";
+      localStorage.setItem(STORAGE_VI_KEY, "");
+      currentWordIndex = 0;
+      updateWordCount();
+      textInput.focus();
+      setStatus("Đã xóa nội dung.", "var(--muted)");
+    });
+
+    document.getElementById("copyViBtn").addEventListener("click", async () => {
+      const text = viOutput.textContent.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("Đã sao chép bản dịch tiếng Việt.", "var(--success)");
+      } catch {
+        setStatus("Không thể sao chép tự động.", "var(--warn)");
+      }
+    });
+
+    textInput.addEventListener("input", updateWordCount);
+
+    function syncPresetButtons(val) {
+      presetBtns.forEach(btn => {
+        btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.rate) - val) < 0.01);
+      });
+    }
+
+    rateRange.addEventListener("input", () => {
+      const val = parseFloat(rateRange.value);
+      rateValue.textContent = `${val.toFixed(2)}x`;
+      syncPresetButtons(val);
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = parseFloat(btn.dataset.rate);
+        rateRange.value = val;
+        rateValue.textContent = `${val.toFixed(2)}x`;
+        syncPresetButtons(val);
+      });
+    });
+
+    pitchRange.addEventListener("input", () => {
+      pitchValue.textContent = parseFloat(pitchRange.value).toFixed(2);
+    });
+
+    updateWordCount();
+    loadVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+  </script>
+</body>
+</html>
